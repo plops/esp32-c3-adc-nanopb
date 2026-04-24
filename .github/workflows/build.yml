@@ -22,11 +22,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install platformio
 
-      - name: Setup tmate session
-        uses: mxschmitt/action-tmate@v3
-        with:
-          limit-access-to-actor: false
-        # The build will pause here for interactive debugging
+      # To enable interactive SSH debugging for this action, uncomment the following block.
+      # When the build runs, check the action logs for the SSH connection string (e.g., `ssh <id>@nyc1.tmate.io`).
+      # - name: Setup tmate session
+      #   uses: mxschmitt/action-tmate@v3
+      #   with:
+      #     limit-access-to-actor: false
 
       - name: Build with PlatformIO
         run: pio run
