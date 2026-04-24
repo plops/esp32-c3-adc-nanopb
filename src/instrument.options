@@ -1,0 +1,2 @@
+Telemetry.histogram max_count:16
+Telemetry.snapshot max_size:512

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+message Command {
+    bool request_snapshot = 1;
+    float set_clock_divisor = 2;
+}
+
+message Telemetry {
+    float mean = 1;
+    float stddev = 2;
+    repeated uint32 histogram = 3;
+    bytes snapshot = 4;
+}
