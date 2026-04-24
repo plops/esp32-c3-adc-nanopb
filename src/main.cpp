@@ -52,7 +52,7 @@ void adc_task(void *pvParameters) {
         .pattern_num = 1,
         .sample_freq_hz = 100000,
         .conv_mode = ADC_CONV_SINGLE_UNIT_1,
-        .format = ADC_DIGI_OUTPUT_FORMAT_TYPE1,
+        .format = ADC_DIGI_OUTPUT_FORMAT_TYPE2,
     };
     adc_digi_pattern_config_t pattern = {
         .atten = ADC_ATTEN_DB_12,
@@ -77,7 +77,7 @@ void adc_task(void *pvParameters) {
         if (ret == ESP_OK) {
             for (int i = 0; i < ret_num; i += sizeof(adc_digi_output_data_t)) {
                 adc_digi_output_data_t *p = (adc_digi_output_data_t*)&result[i];
-                samples[i / sizeof(adc_digi_output_data_t)] = p->type1.data;
+                samples[i / sizeof(adc_digi_output_data_t)] = p->type2.data;
             }
             stats.update(std::span<const uint16_t>(samples.data(), ret_num / sizeof(adc_digi_output_data_t)));
             chunks_processed++;

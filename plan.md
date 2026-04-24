@@ -417,3 +417,76 @@ int main() {
 We upgrade the python
 
 The Pico 2W project can be ported to the single-core ESP32-C3 using PlatformIO by replacing dual-core code with FreeRTOS tasks and using esp_adc/adc_continuous.h for high-speed ADC DMA. While the ESP32-C3 features native Wi-Fi, it requires careful time-sharing between the ADC sampling task and networking to avoid buffer overflows. The project requires migrating to xQueueSend for inter-task communication, utilizing C++20, and implementing ADC calibration to manage higher noise levels.
+
+
+in order to allow interactive development on the github action host use one of the following methods to expose ssh access:
+
+You can enable an interactive SSH session in GitHub Actions using third-party marketplace actions like tmate, upterm, or ngrok. These tools create a secure tunnel into the runner environment, allowing you to run commands, inspect files, and debug real-time failures. [1, 2, 3, 4] 
+## Option 1: Use action-tmate (Quickest) [5] 
+This is the most common method. You simply add a step to your workflow, and it will output an SSH connection string in the action logs. [1, 6] 
+
+steps:
+  - uses: actions/checkout@v4
+  # Add this step wherever you want the workflow to pause for debugging
+  - name: Setup tmate session
+    uses: mxschmitt/action-tmate@v3
+
+
+* How it works: The workflow will pause at this step and provide a command like ssh <id>@nyc1.tmate.io.
+* Security: Use the [GitHub Marketplace - Debug with ssh](https://github.com/marketplace/actions/debug-with-ssh) or similar tools to restrict access to specific GitHub users by adding limit-access-to-actor: true. [1, 7] 
+
+------------------------------
+## Option 2: Use upterm (For Self-Hosted or Specialized Needs)
+Upterm functions similarly but is often preferred for more control over authentication via GitHub public keys. [3, 8] 
+
+- name: Debug with upterm
+  uses: lhotari/action-upterm@v1
+  with:
+    ## Limit access to specific users for security
+    limit-access-to-actor: true
+
+
+* Authentication: You can use registered public SSH keys from your GitHub profile to authenticate.
+* Interactive Guide: You can find more interactive guides on [Jacob Tomlinson's blog](https://jacobtomlinson.dev/posts/2021/how-to-interactively-debug-github-actions-with-netcat/) regarding advanced interactive debugging. [6, 8] 
+
+------------------------------
+## Option 3: Use ngrok (Custom Tunnels) [9] 
+If you already use ngrok, you can use the [GitHub Marketplace - Debug via SSH](https://github.com/marketplace/actions/debug-via-ssh) action to open a tunnel. [10] 
+
+- name: Start SSH session
+  uses: luchihoratiu/debug-via-ssh@main
+  with:
+    NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
+    SSH_PASS: ${{ secrets.SSH_PASS }}
+
+
+* Requirement: You must provide an NGROK_AUTH_TOKEN and a password (SSH_PASS) as GitHub Secrets. [10] 
+
+------------------------------
+## Best Practices & Security 💡
+
+* Conditional Debugging: Only run these actions when a previous step fails to save action minutes: if: failure().
+* Manually Trigger: Use on: workflow_dispatch so you can manually trigger a debug run instead of having it run on every push.
+* Environment Cleanup: Once you are finished, you can usually resume the workflow by creating a "continue" file (e.g., touch continue) to end the session.
+* Token Safety: Be aware that the runner has access to your GITHUB_TOKEN. Do not share your SSH session URL publicly. [1, 7, 11, 12, 13] 
+
+If you'd like, I can help you:
+
+* Configure a specific failure condition to trigger the SSH session.
+* Set up GitHub Secrets for your ngrok token.
+* Write a workflow_dispatch configuration so you can trigger debugging on demand. [7, 9, 11] 
+
+
+[1] [https://til.simonwillison.net](https://til.simonwillison.net/github-actions/debug-tmate)
+[2] [https://www.youtube.com](https://www.youtube.com/watch?v=l9VuQZ4a5pc)
+[3] [https://github.com](https://github.com/marketplace/actions/debug-with-ssh)
+[4] [https://mostlydevstuff.com](https://mostlydevstuff.com/2020/simple-ci-cd-for-python-apps-using-github-actions/#:~:text=SSH%20to%20your%20server%20using%20GitHub%20Actions,them.%20I%20went%20for%20something%20more%20crafty.)
+[5] [https://blog.nshephard.dev](https://blog.nshephard.dev/posts/tmate/)
+[6] [https://jacobtomlinson.dev](https://jacobtomlinson.dev/posts/2021/how-to-interactively-debug-github-actions-with-netcat/)
+[7] [https://blog.chmouel.com](https://blog.chmouel.com/posts/debugging-github-workflow/)
+[8] [https://github.com](https://github.com/marketplace/actions/debug-with-ssh)
+[9] [https://brunokrebs.com](https://brunokrebs.com/2024-03-19-debugging-github-actions-with-oh-my-zsh/)
+[10] [https://github.com](https://github.com/marketplace/actions/debug-via-ssh)
+[11] [https://blog.nshephard.dev](https://blog.nshephard.dev/posts/tmate/)
+[12] [https://github.com](https://github.com/brunokrebs/action-oh-my-zsh)
+[13] [https://www.youtube.com](https://www.youtube.com/watch?v=z2KGp7EUKaw&t=3)
