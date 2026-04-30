@@ -294,6 +294,21 @@ static void tcp_task(void *pvParameters) {
                 ESP_LOGE(TAG, "recv() error: errno %d", errno);
                 connected = false;
             }
+
+            // Reject any additional connections queued in the backlog.
+            // The listen socket is non-blocking during the active session,
+            // so accept() returns immediately with EAGAIN if no one is waiting.
+            struct sockaddr_storage rejected_addr{};
+            socklen_t rejected_addr_len = sizeof(rejected_addr);
+            int extra_sock = accept(listen_sock,
+                                    reinterpret_cast<struct sockaddr *>(&rejected_addr),
+                                    &rejected_addr_len);
+            if (extra_sock >= 0) {
+                close(extra_sock);
+                ESP_LOGW(TAG, "Rejected connection: single-client policy");
+            } else if (errno != EAGAIN && errno != EWOULDBLOCK) {
+                ESP_LOGE(TAG, "accept() error during rejection poll: errno %d", errno);
+            }
         }
 
         // Restore listen socket to blocking mode so the outer accept()

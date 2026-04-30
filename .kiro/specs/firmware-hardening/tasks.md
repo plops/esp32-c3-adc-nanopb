@@ -38,7 +38,7 @@
 - [x] 3.2 Set listen socket to non-blocking for rejection polling
   - Use `fcntl()` or `lwip_fcntl()` to set `O_NONBLOCK` on `listen_sock` only when needed, OR use a non-blocking `accept()` variant inside the session loop
   - Alternatively, keep listen_sock blocking for the outer accept and use `select()`/`poll()` with zero timeout inside the session loop to check for pending connections
-- [ ] 3.3 Implement connection rejection in the session loop
+- [x] 3.3 Implement connection rejection in the session loop
   - Inside the `while (connected)` loop, after processing telemetry/commands, attempt a non-blocking accept on `listen_sock`
   - If a new socket is returned, immediately `close()` it and log with `ESP_LOGW` indicating rejection due to single-client policy
   - If `accept()` returns -1 with `EAGAIN`/`EWOULDBLOCK`, continue normally
