@@ -226,6 +226,12 @@ static void tcp_task(void *pvParameters) {
         ESP_LOGI(TAG, "Client connected");
         enable_keepalive(sock);
 
+        // Set listen socket to non-blocking for rejection polling during
+        // the active session. This allows us to drain pending connections
+        // from the backlog without blocking the telemetry/command loop.
+        int flags = fcntl(listen_sock, F_GETFL, 0);
+        fcntl(listen_sock, F_SETFL, flags | O_NONBLOCK);
+
         // Receive buffer for accumulating framed command data
         uint8_t recv_buf[PROTO_RECV_BUF_SIZE];
         size_t recv_buf_len = 0;
@@ -289,6 +295,10 @@ static void tcp_task(void *pvParameters) {
                 connected = false;
             }
         }
+
+        // Restore listen socket to blocking mode so the outer accept()
+        // blocks normally while waiting for the next client.
+        fcntl(listen_sock, F_SETFL, flags & ~O_NONBLOCK);
 
         close(sock);
         ESP_LOGI(TAG, "Connection closed");

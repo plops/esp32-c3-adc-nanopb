@@ -35,7 +35,7 @@
 
 - [x] 3.1 Add design rationale comment at listen() call site
   - Add a code comment above the `listen(listen_sock, 1)` call explaining the single-client policy and why backlog is 1
-- [ ] 3.2 Set listen socket to non-blocking for rejection polling
+- [x] 3.2 Set listen socket to non-blocking for rejection polling
   - Use `fcntl()` or `lwip_fcntl()` to set `O_NONBLOCK` on `listen_sock` only when needed, OR use a non-blocking `accept()` variant inside the session loop
   - Alternatively, keep listen_sock blocking for the outer accept and use `select()`/`poll()` with zero timeout inside the session loop to check for pending connections
 - [ ] 3.3 Implement connection rejection in the session loop
