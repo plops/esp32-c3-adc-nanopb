@@ -28,6 +28,9 @@ static std::atomic<bool> snapshot_requested{false};
 static std::atomic<float> pending_clock_divisor{0.0f};
 static QueueHandle_t telemetry_queue;
 
+static TaskHandle_t adc_task_handle = nullptr;
+static TaskHandle_t tcp_task_handle = nullptr;
+
 // ---------------------------------------------------------------------------
 // ADC Task
 // ---------------------------------------------------------------------------
@@ -285,6 +288,34 @@ static void tcp_task(void *pvParameters) {
 }
 
 // ---------------------------------------------------------------------------
+// Stack Monitor Task
+// ---------------------------------------------------------------------------
+
+static void stack_monitor_task(void *pvParameters) {
+    while (true) {
+        vTaskDelay(pdMS_TO_TICKS(STACK_MONITOR_INTERVAL_MS));
+
+        if (adc_task_handle != nullptr) {
+            UBaseType_t adc_hwm = uxTaskGetStackHighWaterMark(adc_task_handle);
+            if (adc_hwm < STACK_MONITOR_WARNING_THRESHOLD) {
+                ESP_LOGW(TAG, "Stack low: adc_task has %u bytes remaining", adc_hwm);
+            } else {
+                ESP_LOGI(TAG, "Stack HWM: adc_task has %u bytes remaining", adc_hwm);
+            }
+        }
+
+        if (tcp_task_handle != nullptr) {
+            UBaseType_t tcp_hwm = uxTaskGetStackHighWaterMark(tcp_task_handle);
+            if (tcp_hwm < STACK_MONITOR_WARNING_THRESHOLD) {
+                ESP_LOGW(TAG, "Stack low: tcp_task has %u bytes remaining", tcp_hwm);
+            } else {
+                ESP_LOGI(TAG, "Stack HWM: tcp_task has %u bytes remaining", tcp_hwm);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
 
@@ -304,6 +335,7 @@ extern "C" void app_main() {
     telemetry_queue = xQueueCreate(5, sizeof(Telemetry *));
 
     // Launch tasks
-    xTaskCreate(adc_task, "adc_task", ADC_TASK_STACK_SIZE, nullptr, 5, nullptr);
-    xTaskCreate(tcp_task, "tcp_task", TCP_TASK_STACK_SIZE, nullptr, 4, nullptr);
+    xTaskCreate(adc_task, "adc_task", ADC_TASK_STACK_SIZE, nullptr, 5, &adc_task_handle);
+    xTaskCreate(tcp_task, "tcp_task", TCP_TASK_STACK_SIZE, nullptr, 4, &tcp_task_handle);
+    xTaskCreate(stack_monitor_task, "stack_mon", STACK_MONITOR_TASK_STACK_SIZE, nullptr, 1, nullptr);
 }

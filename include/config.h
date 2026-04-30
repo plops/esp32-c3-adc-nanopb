@@ -22,6 +22,11 @@ constexpr size_t PROTO_RECV_BUF_SIZE = 256;
 // Snapshot
 constexpr size_t SNAPSHOT_MAX_BYTES = 512;
 
+// Stack monitor
+constexpr uint32_t STACK_MONITOR_INTERVAL_MS = 30000;       // 30 seconds
+constexpr size_t STACK_MONITOR_WARNING_THRESHOLD = 256;     // bytes remaining before warning
+constexpr size_t STACK_MONITOR_TASK_STACK_SIZE = 2048;
+
 // Wi-Fi credentials (override via menuconfig or sdkconfig)
 #ifndef WIFI_SSID
 #define WIFI_SSID "changeme"

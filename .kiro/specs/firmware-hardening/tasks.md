@@ -14,21 +14,21 @@
 
 ## Task 2: Stack High-Water Mark Monitoring
 
-- [ ] 2.1 Add stack monitor constants to config.h
+- [x] 2.1 Add stack monitor constants to config.h
   - Add `STACK_MONITOR_INTERVAL_MS` (30000 ms)
   - Add `STACK_MONITOR_WARNING_THRESHOLD` (256 bytes)
   - Add `STACK_MONITOR_TASK_STACK_SIZE` (2048 bytes)
-- [ ] 2.2 Store task handles in main.cpp
+- [x] 2.2 Store task handles in main.cpp
   - Add `static TaskHandle_t adc_task_handle = nullptr;` and `static TaskHandle_t tcp_task_handle = nullptr;` at module scope
   - Modify the `xTaskCreate` calls in `app_main()` to pass the handle out-parameter
-- [ ] 2.3 Implement stack_monitor_task function
+- [x] 2.3 Implement stack_monitor_task function
   - Create `static void stack_monitor_task(void *pvParameters)` in main.cpp
   - Loop with `vTaskDelay(pdMS_TO_TICKS(STACK_MONITOR_INTERVAL_MS))`
   - Call `uxTaskGetStackHighWaterMark()` for each task handle
   - Log with `ESP_LOGI` showing task name and remaining bytes
   - Log with `ESP_LOGW` when remaining bytes < `STACK_MONITOR_WARNING_THRESHOLD`
   - No heap allocation in the monitoring loop
-- [ ] 2.4 Launch stack monitor task from app_main
+- [x] 2.4 Launch stack monitor task from app_main
   - Add `xTaskCreate(stack_monitor_task, "stack_mon", STACK_MONITOR_TASK_STACK_SIZE, nullptr, 1, nullptr)` after the other task creations
 
 ## Task 3: Single-Client TCP Connection Policy
