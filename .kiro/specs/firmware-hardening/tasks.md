@@ -8,7 +8,7 @@
 - [x] 1.2 Add CTest execution step to GitHub Actions workflow
   - Add a step that runs `ctest --test-dir test/build --output-on-failure --no-tests=error`
   - This step must appear before the "Install PlatformIO" step so failures gate the firmware build
-- [ ] 1.3 Verify CI pipeline ordering
+- [x] 1.3 Verify CI pipeline ordering
   - Confirm the step sequence is: Checkout → Python → CMake build tests → CTest run → Install PlatformIO → Build firmware → Upload/Release
   - Ensure no `if: always()` or `continue-on-error` on the test steps (default fail-fast behavior)
 
