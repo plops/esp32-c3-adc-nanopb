@@ -40,6 +40,7 @@ static void adc_task(void *pvParameters) {
     adc_continuous_handle_cfg_t adc_config = {
         .max_store_buf_size = 4096,
         .conv_frame_size = ADC_READ_LEN,
+        .flags = {},
     };
     esp_err_t err = adc_continuous_new_handle(&adc_config, &handle);
     if (err != ESP_OK) {
@@ -50,6 +51,7 @@ static void adc_task(void *pvParameters) {
 
     adc_continuous_config_t dig_cfg = {
         .pattern_num = 1,
+        .adc_pattern = nullptr,
         .sample_freq_hz = ADC_SAMPLE_FREQ_HZ,
         .conv_mode = ADC_CONV_SINGLE_UNIT_1,
         .format = ADC_DIGI_OUTPUT_FORMAT_TYPE2,
@@ -194,6 +196,12 @@ static void tcp_task(void *pvParameters) {
         return;
     }
 
+    // Single-client policy: only one TCP client is served at a time.
+    // Backlog of 1 allows one pending connection to queue while we service
+    // the active client. Additional connections arriving during an active
+    // session are accepted and immediately closed inside the session loop,
+    // giving the remote peer a clear rejection (TCP RST/FIN) rather than
+    // an ambiguous timeout.
     if (::listen(listen_sock, 1) < 0) {
         ESP_LOGE(TAG, "listen() failed: errno %d", errno);
         close(listen_sock);
