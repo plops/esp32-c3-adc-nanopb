@@ -2,7 +2,7 @@
 
 ## Task 1: CI Native Test Execution
 
-- [ ] 1.1 Add CMake build step to GitHub Actions workflow
+- [x] 1.1 Add CMake build step to GitHub Actions workflow
   - Add a step after "Set up Python" that runs `cmake -B test/build -S test` to configure the native test build
   - Add a step that runs `cmake --build test/build` to compile the test executables
 - [ ] 1.2 Add CTest execution step to GitHub Actions workflow
