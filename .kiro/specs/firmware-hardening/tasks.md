@@ -5,7 +5,7 @@
 - [x] 1.1 Add CMake build step to GitHub Actions workflow
   - Add a step after "Set up Python" that runs `cmake -B test/build -S test` to configure the native test build
   - Add a step that runs `cmake --build test/build` to compile the test executables
-- [ ] 1.2 Add CTest execution step to GitHub Actions workflow
+- [x] 1.2 Add CTest execution step to GitHub Actions workflow
   - Add a step that runs `ctest --test-dir test/build --output-on-failure --no-tests=error`
   - This step must appear before the "Install PlatformIO" step so failures gate the firmware build
 - [ ] 1.3 Verify CI pipeline ordering
