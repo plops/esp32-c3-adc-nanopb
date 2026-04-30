@@ -42,6 +42,6 @@
   - Inside the `while (connected)` loop, after processing telemetry/commands, attempt a non-blocking accept on `listen_sock`
   - If a new socket is returned, immediately `close()` it and log with `ESP_LOGW` indicating rejection due to single-client policy
   - If `accept()` returns -1 with `EAGAIN`/`EWOULDBLOCK`, continue normally
-- [ ] 3.4 Ensure clean reconnection after client disconnect
+- [x] 3.4 Ensure clean reconnection after client disconnect
   - Verify that after the active client disconnects and the inner loop exits, the outer `accept()` call resumes accepting new connections within one iteration
   - No additional delay or state reset needed beyond closing the old socket

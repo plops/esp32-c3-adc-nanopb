@@ -313,10 +313,13 @@ static void tcp_task(void *pvParameters) {
 
         // Restore listen socket to blocking mode so the outer accept()
         // blocks normally while waiting for the next client.
+        // No additional delay or state reset is needed — closing the
+        // client socket and looping back to accept() is sufficient for
+        // clean reconnection within one iteration of the task loop.
         fcntl(listen_sock, F_SETFL, flags & ~O_NONBLOCK);
 
         close(sock);
-        ESP_LOGI(TAG, "Connection closed");
+        ESP_LOGI(TAG, "Connection closed, ready for new client");
     }
 }
 
